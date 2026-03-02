@@ -33,17 +33,30 @@ axiosInstance.interceptors.request.use((config) => {
 const dummyProjects = [
   {
     id: 'p1',
-    name: 'Sunrise Heights Phase 1',
+    name: 'Skyline Residency',
     description: 'Premium residential towers with clubhouse and garden.',
-    location: 'Bengaluru, Karnataka',
-    completion_percentage: 42.5
+    location: 'Kandivali West, Mumbai',
+    completion_percentage: 25,
+    image_url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&h=400&fit=crop',
+    amount_lakhs: 125
   },
   {
     id: 'p2',
-    name: 'Lakeview Residency',
+    name: 'Green Valley Heights',
     description: 'Waterfront apartments overlooking the central lake.',
-    location: 'Pune, Maharashtra',
-    completion_percentage: 68.2
+    location: 'Worli, Mumbai',
+    completion_percentage: 50,
+    image_url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&h=400&fit=crop',
+    amount_lakhs: 95
+  },
+  {
+    id: 'p3',
+    name: 'Sunrise Heights Phase 1',
+    description: 'Modern residential complex with premium amenities.',
+    location: 'Bengaluru, Karnataka',
+    completion_percentage: 42.5,
+    image_url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&h=400&fit=crop',
+    amount_lakhs: 150
   }
 ];
 
@@ -72,6 +85,15 @@ const dummyUnitsByProject: Record<string, any[]> = {
       price: 11200000,
       status: 'BOOKED'
     }
+  ],
+  p3: [
+    {
+      id: 'u4',
+      name: 'Tower A - 801',
+      description: '3 BHK, 1,500 sq.ft, city view.',
+      price: 15000000,
+      status: 'AVAILABLE'
+    }
   ]
 };
 
@@ -98,6 +120,15 @@ const dummyProgressByProject: Record<string, any[]> = {
       title: 'Foundation complete',
       description: 'Pile foundation and raft completed.',
       completion_percentage: 30,
+      media_url: null
+    }
+  ],
+  p3: [
+    {
+      id: 'pr4',
+      title: 'Structural work in progress',
+      description: 'RCC frame work ongoing.',
+      completion_percentage: 42,
       media_url: null
     }
   ]
@@ -157,6 +188,20 @@ const mockGet = (url: string): MockResponse => {
     return Promise.resolve({ data: { success: true, message: 'OK', data: dummyInvestorDashboard } });
   }
 
+  if (url === '/dashboard/stats') {
+    return Promise.resolve({
+      data: {
+        success: true,
+        message: 'OK',
+        data: {
+          active_investments: 1,
+          active_projects: dummyProjects.length,
+          total_queries: 0
+        }
+      }
+    });
+  }
+
   return Promise.resolve({
     data: { success: false, message: `No mock handler for GET ${url}`, data: null }
   });
@@ -165,6 +210,8 @@ const mockGet = (url: string): MockResponse => {
 const mockPost = (url: string, body?: any): MockResponse => {
   if (url === '/auth/login') {
     accessToken = 'dummy-token';
+    const email = body?.email ?? 'investor@example.com';
+    const name = email.split('@')[0];
     return Promise.resolve({
       data: {
         success: true,
@@ -174,8 +221,8 @@ const mockPost = (url: string, body?: any): MockResponse => {
           token_type: 'bearer',
           user: {
             id: 'user1',
-            email: body?.email ?? 'investor@example.com',
-            full_name: 'Mock Investor',
+            email,
+            full_name: name.charAt(0).toUpperCase() + name.slice(1),
             roles: ['INVESTOR']
           }
         }
@@ -191,7 +238,7 @@ const mockPost = (url: string, body?: any): MockResponse => {
         data: {
           id: 'user1',
           email: body?.email ?? 'investor@example.com',
-          full_name: body?.full_name ?? 'Mock Investor',
+          full_name: body?.full_name ?? 'New User',
           roles: ['INVESTOR']
         }
       }

@@ -17,7 +17,7 @@ export const RequireAuth = ({ children, requiredRoles }: Props) => {
   }
 
   if (requiredRoles && user && !user.roles.some((r) => requiredRoles.includes(r))) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;
